@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <title>Power Law Price Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      text-align: center;
+    }
+
+    input,
+    button {
+      margin: 10px;
+      padding: 5px;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .input-section {
+      margin: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Power Law Price Calculator</h1>
+  <p>Calculate based on Years ^ 5.7 / 100</p>
+
+  <div class="input-section">
+    <h2>Calculate Price from Date</h2>
+    <label for="inputDate">Enter a date:</label>
+    <input type="date"
+           id="inputDate">
+    <button onclick="calculateFromDate()">Calculate</button>
+  </div>
+
+  <div class="input-section">
+    <h2>Calculate Date from Price</h2>
+    <label for="inputPrice">Enter a price ($):</label>
+    <input type="number"
+           id="inputPrice"
+           step="0.01"
+           min="0">
+    <button onclick="calculateFromPrice()">Calculate</button>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    function calculateFromDate() {
+      const inputDate = new Date(document.getElementById('inputDate').value);
+      const baseDate = new Date('2009-01-03');
+
+      if (!inputDate || isNaN(inputDate)) {
+        document.getElementById('result').innerHTML = 'Please enter a valid date.';
+        return;
+      }
+
+      // Calculate difference in milliseconds
+      const diffMs = inputDate - baseDate;
+
+      // Convert to years (accounting for leap years, using 365.25 days per year)
+      const msPerYear = 1000 * 60 * 60 * 24 * 365.25;
+      const years = diffMs / msPerYear;
+
+      if (years < 0) {
+        document.getElementById('result').innerHTML = 'Please enter a date after January 3, 2009.';
+        return;
+      }
+
+      // Calculate years^5.7 / 100
+      const powered = Math.pow(years, 5.7) / 100;
+
+      // Display results
+      document.getElementById('result').innerHTML =
+        `Years since Jan 3, 2009: ${years.toFixed(3)}<br>` +
+        `Power Law Price (Years ^ 5.7 / 100): $${powered.toFixed(2)}`;
+    }
+
+    function calculateFromPrice() {
+      const inputPrice = parseFloat(document.getElementById('inputPrice').value);
+
+      if (isNaN(inputPrice) || inputPrice < 0) {
+        document.getElementById('result').innerHTML = 'Please enter a valid positive price.';
+        return;
+      }
+
+      // Reverse the formula: price = (years^5.7) / 100 => years = (price * 100)^(1/5.7)
+      const years = Math.pow(inputPrice * 100, 1 / 5.7);
+
+      // Convert years back to milliseconds
+      const msPerYear = 1000 * 60 * 60 * 24 * 365.25;
+      const msToAdd = years * msPerYear;
+
+      // Add milliseconds to base date (Jan 3, 2009)
+      const baseDate = new Date('2009-01-03');
+      const targetDate = new Date(baseDate.getTime() + msToAdd);
+
+      // Format the date as YYYY-MM-DD for consistency
+      const formattedDate = targetDate.toISOString().split('T')[0];
+
+      // Display results
+      document.getElementById('result').innerHTML =
+        `Power Law Price: $${inputPrice.toFixed(2)}<br>` +
+        `Years since Jan 3, 2009: ${years.toFixed(3)}<br>` +
+        `Corresponding Date (Years ^ 5.7 / 100): ${formattedDate}`;
+    }
+  </script>
+</body>
+
+</html>
